@@ -1,16 +1,13 @@
 #!/usr/bin/env python
 
-import json
-
-from pathlib import Path
-from dataclasses import dataclass, field, asdict
-from datetime import datetime
-
 import argparse
+import json
 import logging
 import re
 import string
-
+from dataclasses import asdict, dataclass, field
+from datetime import datetime
+from pathlib import Path
 
 logger = logging.getLogger(__name__)
 
@@ -100,9 +97,13 @@ def parse_info_json(info_file: Path) -> Audio:
         transcript_file = find_file_beside_info_json(info_file, possible_suffix=[".en.vtt", ".en-orig.vtt"])
 
         description_file = find_file_beside_info_json(info_file, (".description",))
-        with open(description_file) as df:
-            description = df.read()
-            description = re.sub(r'^-+$', "", description, flags=re.MULTILINE)  # remove ^----$ heading rows
+        try:
+            with open(description_file) as df:
+                description = df.read()
+                description = re.sub(r'^-+$', "", description, flags=re.MULTILINE)  # remove ^----$ heading rows
+        except:
+            logger.warning(f"Unreadable description file {description_file} for {info_file}")
+            description = "Not found"
 
         if not 'channel_id' in i:
             if 'playlist_channel_id' in i:
